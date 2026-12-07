@@ -1,5 +1,13 @@
 # Report — Repository structure for "TP: Reproduire UniMER sur MELD"
 
+## Authors
+
+- BENLKHIR Marwan
+
+- GALULA Jeremie
+
+
+
 ![](local-images/2026-12-07-12-11-11-image.png)
 
 ## 1. Repo layout
