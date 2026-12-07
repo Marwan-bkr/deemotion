@@ -1,21 +1,22 @@
----
-type: report
-project: TP UniMER sur MELD
-goal: Structurer le notebook Colab en un dépôt Git propre et réutilisable
-stats: false
----
-
 # Report — Repository structure for "TP: Reproduire UniMER sur MELD"
 
-## 1. Repo layout (no code, just the skeleton)
+![](local-images/2026-12-07-12-11-11-image.png)
+
+## 1. Repo layout
 
 ```
+.
+├── README.md
+└── TP_UniMER_MELD emeta.ipynb
 
+1 directory, 2 files
 ```
 
 ---
 
-## 4. Technical aspects (what to document in the README)
+## 4. Technical aspects
+
+![](local-images/2026-12-07-12-11-45-image.png)
 
 ### 4.1 Task: Emotion Recognition in Conversations (ERC)
 
@@ -63,14 +64,16 @@ stats: false
   — reproduces the paper's batch size within T4 memory.
 - Optimizer: AdamW, lr 5e-5, weight decay 0.01, grad clipping 1.0.
 
-### 4.5 The key results (report in README)
+### 4.5 The key results
 
-| k | Accuracy | Weighted F1 | Macro F1 |
-|---|----------|-------------|----------|
-| 0  | 0.637 | 0.642 | 0.480 |
-| 8  | 0.530 | 0.576 | 0.461 |
-| 20 | 0.628 | 0.613 | 0.434 |
-| 40 | 0.491 | 0.525 | 0.411 |
+![](local-images/2026-12-07-12-13-15-image.png)
+
+| k   | Accuracy | Weighted F1 | Macro F1 |
+| --- | -------- | ----------- | -------- |
+| 0   | 0.637    | 0.642       | 0.480    |
+| 8   | 0.530    | 0.576       | 0.461    |
+| 20  | 0.628    | 0.613       | 0.434    |
+| 40  | 0.491    | 0.525       | 0.411    |
 
 **Finding**: more context degrades performance in the text-only setup — `k = 0`
 is best on both accuracy and weighted F1. Larger `k` injects noise and biases
@@ -82,8 +85,7 @@ tune. At `k = 40`, the T4 also hits CUDA out-of-memory.
 
 ## 5. Azure compute instance (T4 GPU, driven from local VS Code)
 
-This is the compute story to document in `azure/SETUP_AZURE.md`. The original
-notebook ran on free Colab; the repo targets a **real Azure VM**.
+The original notebook ran on free Colab; the repo targets a **real Azure VM**.
 
 ### 5.1 Recommended VM
 
@@ -118,21 +120,21 @@ notebook ran on free Colab; the repo targets a **real Azure VM**.
 
 ## 6. Every dependency and why
 
-| Package | Version | Role |
-|---|---|---|
-| torch | 2.4.0 | GPU tensors, autograd, optimiser |
-| transformers | 4.51.3 | Model/tokenizer loading, BitsAndBytes config |
-| peft | 0.14.0 | LoRA adapter wiring (`get_peft_model`) |
-| accelerate | 0.34.2 | Device placement / mixed setup |
-| bitsandbytes | 0.44.1 | 4-bit NF4 quantization |
-| datasets | 3.0.1 | (optional) dataset pipeline |
-| scikit-learn | 1.5.2 | accuracy, F1, classification report |
-| pandas | 2.2.3 | CSV handling for MELD |
-| numpy | 1.26.4 | array math, class weights |
-| sentencepiece | 0.2.0 | Gemma tokenizer backend |
-| protobuf | 5.28.3 | model definition serialization |
-| python-dotenv | 1.0.1 | loads secrets from `.env` |
-| pyyaml | 6.0.2 | reads `train.yaml` |
+| Package       | Version | Role                                         |
+| ------------- | ------- | -------------------------------------------- |
+| torch         | 2.4.0   | GPU tensors, autograd, optimiser             |
+| transformers  | 4.51.3  | Model/tokenizer loading, BitsAndBytes config |
+| peft          | 0.14.0  | LoRA adapter wiring (`get_peft_model`)       |
+| accelerate    | 0.34.2  | Device placement / mixed setup               |
+| bitsandbytes  | 0.44.1  | 4-bit NF4 quantization                       |
+| datasets      | 3.0.1   | (optional) dataset pipeline                  |
+| scikit-learn  | 1.5.2   | accuracy, F1, classification report          |
+| pandas        | 2.2.3   | CSV handling for MELD                        |
+| numpy         | 1.26.4  | array math, class weights                    |
+| sentencepiece | 0.2.0   | Gemma tokenizer backend                      |
+| protobuf      | 5.28.3  | model definition serialization               |
+| python-dotenv | 1.0.1   | loads secrets from `.env`                    |
+| pyyaml        | 6.0.2   | reads `train.yaml`                           |
 
 **Version-pinning rationale**: `transformers` and `peft` evolve quickly and
 frequently break each other's APIs; the notebook already pins `transformers
@@ -140,15 +142,3 @@ frequently break each other's APIs; the notebook already pins `transformers
 reproducibility on the Azure VM.
 
 ---
-
-## 7. Notes / corrections worth keeping
-
-- Only **one seed** is used vs. the paper's five; results have run-to-run
-  variance. A shared config field (`seed`) makes it easy to extend.
-- The paper's reported figures (accuracy 71.1 %, wF1 70.7 %, mF1 58.7 %)
-  include the **video modality**; the text-only gap is expected and should be
-  framed that way in the report.
-- Bonus (Part B, notebook §7): **class-prototype attention pooling** replaces
-  mean pooling with `e_t^(k) = p_kᵀ tanh(W_h h_t + b_h)`, then a softmax over
-  tokens, then a concatenation of class prototypes through an MLP. Documented as
-  a roadmap item, not yet in v0.1.
