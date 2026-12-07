@@ -12,6 +12,8 @@
 1 directory, 2 files
 ```
 
+Interactive Prezi presentation : https://prezi.com/page/qebB89Y3BW5t5TUEyPPiWv/how-much-context-do-emotions-need?referral_token=xxtf9VlnB3FN
+
 ---
 
 ## 4. Technical aspects
